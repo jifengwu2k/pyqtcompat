@@ -10,7 +10,7 @@ Install the package with:
 pip install pyqtcompat
 ```
 
-You must also have at least one supported Qt binding installed in your Python environment:
+You must also have at least one supported Qt binding with Qt Multimedia installed in your Python environment:
 
 - PyQt6
 - PySide6
@@ -84,6 +84,8 @@ Binding and module-level names:
 Common Qt classes exported directly:
 
 - `QTimer`
+- `QByteArray`, `QBuffer`, `QCoreApplication`, `QEventLoop`
+- `QAudioFormat`, `QAudioSource`, `QAudioSink` (`QAudioInput` and `QAudioOutput` supply the source and sink on Qt 4 and Qt 5)
 - `QImage`, `QPixmap`, `QColor`, `QPainter`, `QPen`, `QScreen`
 - `QRect`, `QRegion`
 - `QAbstractSlider`
@@ -102,11 +104,20 @@ Compatibility constants exported directly:
 - `QT_FRAMELESS_WINDOW_HINT`, `QT_WINDOW_STAYS_ON_TOP_HINT`, `QT_WA_TRANSLUCENT_BACKGROUND`
 - `QT_CROSS_CURSOR`, `QT_LEFT_BUTTON`, `QT_KEY_ESCAPE`
 - `SLIDER_SINGLE_STEP_ADD`, `SLIDER_SINGLE_STEP_SUB`, `SLIDER_PAGE_STEP_ADD`, `SLIDER_PAGE_STEP_SUB`, `SLIDER_MOVE`
+- `QT_AUDIO_STOPPED`, `QT_AUDIO_IDLE`, `QT_AUDIO_NO_ERROR`, `QT_AUDIO_UNDERRUN`
+- `QT_READ_ONLY`, `QT_WRITE_ONLY`
 
 Helper functions exported directly:
 
+- `default_audio_input()` and `default_audio_output()` return the default Qt audio devices. Create or reuse a Qt application in your program before calling them.
 - `exec_qapplication(app)`
   - Purpose: Run the Qt application event loop with the correct cross-binding call style.
+  - Returns: the integer exit code returned by the event loop.
+- `exec_q_core_application(q_core_application)`
+  - Purpose: Start the event loop of a `QCoreApplication`.
+  - Returns: the integer exit code returned by the event loop.
+- `exec_q_event_loop(q_event_loop)`
+  - Purpose: Run a `QEventLoop` with the correct cross-binding call style.
   - Returns: the integer exit code returned by the event loop.
 - `execute(q_application)`
   - Purpose: Alias for `exec_qapplication()` for codebases already using that name.
@@ -114,6 +125,9 @@ Helper functions exported directly:
 - `get_or_create_q_application(argv=None)`
   - Purpose: Return the existing `QApplication` instance, or create one if none exists yet.
   - Returns: a `QApplication` instance.
+- `get_or_create_q_core_application(argv=None)`
+  - Purpose: Return the existing Qt application, or create a `QCoreApplication` using `argv`. The default is `sys.argv`.
+  - Returns: a `QCoreApplication` instance.
 - `get_buffer(qimage)`
   - Purpose: Return a Python buffer-compatible view of the pixel memory of a `QImage`, handling PyQt/PySide differences.
   - Returns: a binding-specific buffer object suitable for zero-copy access.

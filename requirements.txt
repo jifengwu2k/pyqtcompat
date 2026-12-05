@@ -1,1 +1,2 @@
 detect-qt-binding
+typing; python_version < '3.5'

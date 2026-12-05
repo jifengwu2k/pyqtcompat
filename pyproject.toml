@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyqtcompat"
-version = "0.1.0a1"
+version = "0.1.0a2"
 description = "A single-module Qt binding compatibility layer for PyQt6, PySide6, PyQt5, PySide2, PyQt4, and PySide."
 readme = "README.md"
 requires-python = ">=2"
@@ -18,7 +18,8 @@ classifiers = [
   "Operating System :: OS Independent",
 ]
 dependencies = [
-  "detect-qt-binding"
+  "detect-qt-binding",
+  "typing; python_version < '3.5'",
 ]
 
 [project.urls]
