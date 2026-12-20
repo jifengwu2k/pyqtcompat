@@ -11,11 +11,16 @@ __all__ = [
     "IS_PYSIDE",
     "IS_QT6",
     "QtSignal",
+    "Slot",
     "QTimer",
+    "QObject",
+    "QUrl",
     "QByteArray",
     "QBuffer",
     "QCoreApplication",
     "QEventLoop",
+    "QWebChannel",
+    "QWebEngineView",
     "QAudioFormat",
     "QAudioSource",
     "QAudioSink",
@@ -144,7 +149,13 @@ Qt = None
 Signal = None
 pyqtSignal = None
 QtSignal = None
+Slot = None
 QTimer = None
+QObject = None
+QUrl = None
+
+QWebChannel = None
+QWebEngineView = None
 
 QImage = None
 QPixmap = None
@@ -229,8 +240,10 @@ if QT_BINDING == QtBindings.PyQt6:
     import PyQt6.QtGui as QtGui
     import PyQt6.QtMultimedia as QtMultimedia
     import PyQt6.QtWidgets as QtWidgets
-    from PyQt6.QtCore import Qt, QRect, QTimer, pyqtSignal
+    from PyQt6.QtCore import Qt, QRect, QTimer, pyqtSignal, QObject, QUrl, pyqtSlot
     from PyQt6.QtGui import QImage, QPixmap, QColor, QPainter, QPen, QRegion, QScreen
+    from PyQt6.QtWebChannel import QWebChannel
+    from PyQt6.QtWebEngineWidgets import QWebEngineView
     from PyQt6.QtWidgets import (
         QAbstractSlider,
         QApplication,
@@ -255,6 +268,8 @@ if QT_BINDING == QtBindings.PyQt6:
 
     Signal = pyqtSignal
     QtSignal = pyqtSignal
+    Slot = pyqtSlot
+    del pyqtSlot
     IS_PYQT = True
     IS_QT6 = True
 
@@ -306,8 +321,10 @@ elif QT_BINDING == QtBindings.PySide6:
     import PySide6.QtGui as QtGui
     import PySide6.QtMultimedia as QtMultimedia
     import PySide6.QtWidgets as QtWidgets
-    from PySide6.QtCore import Qt, QRect, QTimer, Signal
+    from PySide6.QtCore import Qt, QRect, QTimer, Signal, Slot, QObject, QUrl
     from PySide6.QtGui import QImage, QPixmap, QColor, QPainter, QPen, QRegion, QScreen
+    from PySide6.QtWebChannel import QWebChannel
+    from PySide6.QtWebEngineWidgets import QWebEngineView
     from PySide6.QtWidgets import (
         QAbstractSlider,
         QApplication,
@@ -383,8 +400,10 @@ elif QT_BINDING == QtBindings.PyQt5:
     import PyQt5.QtGui as QtGui
     import PyQt5.QtMultimedia as QtMultimedia
     import PyQt5.QtWidgets as QtWidgets
-    from PyQt5.QtCore import Qt, QRect, QTimer, pyqtSignal
+    from PyQt5.QtCore import Qt, QRect, QTimer, pyqtSignal, QObject, QUrl, pyqtSlot
     from PyQt5.QtGui import QImage, QPixmap, QColor, QPainter, QPen, QRegion, QScreen
+    from PyQt5.QtWebChannel import QWebChannel
+    from PyQt5.QtWebEngineWidgets import QWebEngineView
     from PyQt5.QtWidgets import (
         QAbstractSlider,
         QApplication,
@@ -409,6 +428,8 @@ elif QT_BINDING == QtBindings.PyQt5:
 
     Signal = pyqtSignal
     QtSignal = pyqtSignal
+    Slot = pyqtSlot
+    del pyqtSlot
     IS_PYQT = True
 
     QIMAGE_FORMAT_RGB32 = QImage.Format_RGB32
@@ -459,8 +480,10 @@ elif QT_BINDING == QtBindings.PySide2:
     import PySide2.QtGui as QtGui
     import PySide2.QtMultimedia as QtMultimedia
     import PySide2.QtWidgets as QtWidgets
-    from PySide2.QtCore import Qt, QRect, QTimer, Signal
+    from PySide2.QtCore import Qt, QRect, QTimer, Signal, Slot, QObject, QUrl
     from PySide2.QtGui import QImage, QPixmap, QColor, QPainter, QPen, QRegion, QScreen
+    from PySide2.QtWebChannel import QWebChannel
+    from PySide2.QtWebEngineWidgets import QWebEngineView
     from PySide2.QtWidgets import (
         QAbstractSlider,
         QApplication,
@@ -531,10 +554,12 @@ elif QT_BINDING == QtBindings.PySide2:
     QT_READ_ONLY = QtCore.QIODevice.ReadOnly
     QT_WRITE_ONLY = QtCore.QIODevice.WriteOnly
 elif QT_BINDING == QtBindings.PyQt4:
+    # Qt WebChannel and Qt WebEngine do not exist on Qt 4, so QWebChannel
+    # and QWebEngineView remain None for this binding.
     import PyQt4.QtCore as QtCore
     import PyQt4.QtGui as QtGui
     import PyQt4.QtMultimedia as QtMultimedia
-    from PyQt4.QtCore import Qt, QRect, QTimer, pyqtSignal
+    from PyQt4.QtCore import Qt, QRect, QTimer, pyqtSignal, QObject, QUrl, pyqtSlot
     from PyQt4.QtGui import (
         QAbstractSlider,
         QApplication,
@@ -568,6 +593,8 @@ elif QT_BINDING == QtBindings.PyQt4:
     QtWidgets = QtGui
     Signal = pyqtSignal
     QtSignal = pyqtSignal
+    Slot = pyqtSlot
+    del pyqtSlot
     IS_PYQT = True
 
     QIMAGE_FORMAT_RGB32 = QImage.Format_RGB32
@@ -614,10 +641,12 @@ elif QT_BINDING == QtBindings.PyQt4:
     QT_READ_ONLY = QtCore.QIODevice.ReadOnly
     QT_WRITE_ONLY = QtCore.QIODevice.WriteOnly
 elif QT_BINDING == QtBindings.PySide:
+    # Qt WebChannel and Qt WebEngine do not exist on Qt 4, so QWebChannel
+    # and QWebEngineView remain None for this binding.
     import PySide.QtCore as QtCore
     import PySide.QtGui as QtGui
     import PySide.QtMultimedia as QtMultimedia
-    from PySide.QtCore import Qt, QRect, QTimer, Signal
+    from PySide.QtCore import Qt, QRect, QTimer, Signal, Slot, QObject, QUrl
     from PySide.QtGui import (
         QAbstractSlider,
         QApplication,

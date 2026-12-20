@@ -12,12 +12,12 @@ pip install pyqtcompat
 
 You must also have at least one supported Qt binding with Qt Multimedia installed in your Python environment:
 
-- PyQt6
-- PySide6
-- PyQt5
-- PySide2
-- PyQt4
-- PySide
+- `PyQt6`, `PyQt6-WebEngine`
+- `PySide6`, `PySide6-Addons`
+- `PyQt5`, `PyQtWebEngine`
+- `PySide2`
+- `PyQt4`
+- `PySide`
 
 ## Usage
 
@@ -82,10 +82,12 @@ Binding and module-level names:
 - `QT_BINDING` — the `QtBindings` member detected at import time. Detection checks already imported modules first, then attempts to import each known binding; importing `pyqtcompat` raises `ImportError` if none is available.
 - `IS_PYQT`, `IS_PYSIDE`, `IS_QT6`
 - `QtSignal`
+- `Slot` — the cross-binding slot decorator (`pyqtSlot` on PyQt, `Slot` on PySide). Use it as `@Slot(str)`.
 
 Common Qt classes exported directly:
 
 - `QTimer`
+- `QObject`, `QUrl`
 - `QByteArray`, `QBuffer`, `QCoreApplication`, `QEventLoop`
 - `QAudioFormat`, `QAudioSource`, `QAudioSink` (`QAudioInput` and `QAudioOutput` supply the source and sink on Qt 4 and Qt 5)
 - `QImage`, `QPixmap`, `QColor`, `QPainter`, `QPen`, `QScreen`
@@ -96,6 +98,9 @@ Common Qt classes exported directly:
 - `QFrame`, `QGroupBox`, `QHBoxLayout`, `QLabel`, `QLineEdit`
 - `QMainWindow`, `QMessageBox`, `QPushButton`, `QScrollArea`
 - `QSizePolicy`, `QSlider`, `QTextEdit`, `QVBoxLayout`, `QWidget`
+- `QWebChannel`, `QWebEngineView`
+  - Note: Qt WebChannel and Qt WebEngine do not exist on Qt 4, so `QWebChannel` and `QWebEngineView` are `None` when the detected binding is PyQt4 or PySide.
+  - `QWebEngineView` requires your binding's Qt WebEngine add-on package (for example `PyQt6-WebEngine`, `PyQtWebEngine`, or `PySide6-Addons`).
 
 Compatibility constants exported directly:
 
