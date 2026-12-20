@@ -1,9 +1,8 @@
 # Copyright (c) 2026 Jifeng Wu
 # Licensed under the MIT License. See LICENSE file in the project root for full license information.
 import sys
+from enum import Enum
 from typing import List, Optional, Tuple
-
-from detect_qt_binding import QtBindings, detect_qt_binding
 
 __all__ = [
     "QtBindings",
@@ -90,6 +89,35 @@ __all__ = [
     "get_primary_screen_size",
     "grab_primary_screen_pixmap",
 ]
+
+
+class QtBindings(Enum):
+    PyQt6 = 'PyQt6'
+    PySide6 = 'PySide6'
+    PyQt5 = 'PyQt5'
+    PySide2 = 'PySide2'
+    PyQt4 = 'PyQt4'
+    PySide = 'PySide'
+
+
+def detect_qt_binding():
+    # type: () -> Optional[QtBindings]
+
+    # Check if any Qt binding is already imported
+    for enum_member in QtBindings:
+        if enum_member.value in sys.modules:
+            return enum_member
+
+    # Try importing if none found
+    for enum_member in QtBindings:
+        try:
+            __import__(enum_member.value)
+            return enum_member
+        except ImportError:
+            pass
+
+    return None
+
 
 SUPPORTED_QT_BINDINGS_MESSAGE = (
     "We require one of PyQt6, PySide6, PyQt5, PySide2, PyQt4, or PySide. "

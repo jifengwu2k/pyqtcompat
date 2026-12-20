@@ -19,8 +19,6 @@ You must also have at least one supported Qt binding with Qt Multimedia installe
 - PyQt4
 - PySide
 
-The module uses [`detect-qt-binding`](https://pypi.org/project/detect-qt-binding/) to choose the active binding.
-
 ## Usage
 
 Import the normalized Qt names from `pyqtcompat` instead of importing directly from a specific binding:
@@ -62,12 +60,16 @@ text_edit.show()
 raise SystemExit(execute(application))
 ```
 
-You can also inspect which binding was selected:
+You can also inspect which binding was selected. At import time, `pyqtcompat` detects the available binding by first checking for already imported Qt modules and then attempting to import each supported binding in turn. If none is found, importing `pyqtcompat` raises an `ImportError`.
 
 ```python
-from pyqtcompat import QT_BINDING
+from pyqtcompat import QT_BINDING, QtBindings
 
 print(QT_BINDING)
+
+if QT_BINDING == QtBindings.PyQt6:
+    print('PyQt6 detected')
+# ... handle other cases
 ```
 
 ## Public API
@@ -76,8 +78,8 @@ print(QT_BINDING)
 
 Binding and module-level names:
 
-- `QtBindings`
-- `QT_BINDING`
+- `QtBindings` — enum of the supported bindings: `PyQt6`, `PySide6`, `PyQt5`, `PySide2`, `PyQt4`, `PySide`
+- `QT_BINDING` — the `QtBindings` member detected at import time. Detection checks already imported modules first, then attempts to import each known binding; importing `pyqtcompat` raises `ImportError` if none is available.
 - `IS_PYQT`, `IS_PYSIDE`, `IS_QT6`
 - `QtSignal`
 
@@ -172,3 +174,5 @@ Contributions are welcome! Please submit pull requests or open issues on the Git
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
+
+The Qt binding detection is based on code from [pyqtgraph](https://github.com/pyqtgraph/pyqtgraph) (also MIT licensed).
