@@ -81,6 +81,7 @@ Binding and module-level names:
 - `QtBindings` — enum of the supported bindings: `PyQt6`, `PySide6`, `PyQt5`, `PySide2`, `PyQt4`, `PySide`
 - `QT_BINDING` — the `QtBindings` member detected at import time. Detection checks already imported modules first, then attempts to import each known binding; importing `pyqtcompat` raises `ImportError` if none is available.
 - `IS_PYQT`, `IS_PYSIDE`, `IS_QT6`
+- `QtCore`, `QtGui` — the binding's `QtCore` and `QtGui` modules, re-exported so callers never import a binding module directly. Enum access inside these modules still follows the binding's own layout (scoped on Qt 6, flat on Qt 5); use the normalized constants below instead of reaching into `Qt.` enums yourself.
 - `QtSignal`
 - `Slot` — the cross-binding slot decorator (`pyqtSlot` on PyQt, `Slot` on PySide). Use it as `@Slot(str)`.
 
@@ -99,8 +100,9 @@ Common Qt classes exported directly:
 - `QMainWindow`, `QMessageBox`, `QPushButton`, `QScrollArea`
 - `QSizePolicy`, `QSlider`, `QTextEdit`, `QVBoxLayout`, `QWidget`
 - `QWebChannel`, `QWebEngineView`
-  - Note: Qt WebChannel and Qt WebEngine do not exist on Qt 4, so `QWebChannel` and `QWebEngineView` are `None` when the detected binding is PyQt4 or PySide.
-  - `QWebEngineView` requires your binding's Qt WebEngine add-on package (for example `PyQt6-WebEngine`, `PyQtWebEngine`, or `PySide6-Addons`).
+  - Note: Qt WebChannel and Qt WebEngine do not exist on Qt 4, so `QWebChannel`, `QWebEngineView`, and the `QtWebEngineCore` classes below are `None` when the detected binding is PyQt4 or PySide.
+  - `QWebEngineView` and the `QtWebEngineCore` classes require your binding's Qt WebEngine add-on package (for example `PyQt6-WebEngine`, `PyQtWebEngine`, or `PySide6-Addons`).
+- `QWebEngineDownloadRequest`, `QWebEngineHttpRequest`, `QWebEngineNewWindowRequest`, `QWebEnginePage`, `QWebEngineProfile`, `QWebEngineScript` — the `QtWebEngineCore` classes, imported from the binding's own `QtWebEngineCore` module on Qt 5 and Qt 6.
 
 Compatibility constants exported directly:
 
@@ -113,6 +115,10 @@ Compatibility constants exported directly:
 - `SLIDER_SINGLE_STEP_ADD`, `SLIDER_SINGLE_STEP_SUB`, `SLIDER_PAGE_STEP_ADD`, `SLIDER_PAGE_STEP_SUB`, `SLIDER_MOVE`
 - `QT_AUDIO_STOPPED`, `QT_AUDIO_IDLE`, `QT_AUDIO_NO_ERROR`, `QT_AUDIO_UNDERRUN`
 - `QT_READ_ONLY`, `QT_WRITE_ONLY`
+- Qt WebEngine enum values, resolved through the Qt 6 scoped or Qt 5 flat layout as needed (all `None` on Qt 4):
+  - `WEB_ACTION_BACK`, `WEB_ACTION_FORWARD`, `WEB_ACTION_RELOAD`, `WEB_ACTION_RELOAD_AND_BYPASS_CACHE`, `WEB_ACTION_STOP`, `WEB_ACTION_CUT`, `WEB_ACTION_COPY`, `WEB_ACTION_PASTE`, `WEB_ACTION_PASTE_AND_MATCH_STYLE`, `WEB_ACTION_UNDO`, `WEB_ACTION_REDO`, `WEB_ACTION_SELECT_ALL`, `WEB_ACTION_UNSELECT`, `WEB_ACTION_VIEW_SOURCE`
+  - `SAVE_PAGE_FORMAT_SINGLE_HTML`, `SAVE_PAGE_FORMAT_MIME_HTML`, `SAVE_PAGE_FORMAT_COMPLETE_HTML`
+  - `INJECTION_POINT_DOCUMENT_CREATION`, `INJECTION_POINT_DOCUMENT_READY`, `INJECTION_POINT_DEFERRED`
 
 Helper functions exported directly:
 

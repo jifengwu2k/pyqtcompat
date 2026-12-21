@@ -10,6 +10,8 @@ __all__ = [
     "IS_PYQT",
     "IS_PYSIDE",
     "IS_QT6",
+    "QtCore",
+    "QtGui",
     "QtSignal",
     "Slot",
     "QTimer",
@@ -21,6 +23,32 @@ __all__ = [
     "QEventLoop",
     "QWebChannel",
     "QWebEngineView",
+    "QWebEngineDownloadRequest",
+    "QWebEngineHttpRequest",
+    "QWebEngineNewWindowRequest",
+    "QWebEnginePage",
+    "QWebEngineProfile",
+    "QWebEngineScript",
+    "WEB_ACTION_BACK",
+    "WEB_ACTION_FORWARD",
+    "WEB_ACTION_RELOAD",
+    "WEB_ACTION_RELOAD_AND_BYPASS_CACHE",
+    "WEB_ACTION_STOP",
+    "WEB_ACTION_CUT",
+    "WEB_ACTION_COPY",
+    "WEB_ACTION_PASTE",
+    "WEB_ACTION_PASTE_AND_MATCH_STYLE",
+    "WEB_ACTION_UNDO",
+    "WEB_ACTION_REDO",
+    "WEB_ACTION_SELECT_ALL",
+    "WEB_ACTION_UNSELECT",
+    "WEB_ACTION_VIEW_SOURCE",
+    "SAVE_PAGE_FORMAT_SINGLE_HTML",
+    "SAVE_PAGE_FORMAT_MIME_HTML",
+    "SAVE_PAGE_FORMAT_COMPLETE_HTML",
+    "INJECTION_POINT_DOCUMENT_CREATION",
+    "INJECTION_POINT_DOCUMENT_READY",
+    "INJECTION_POINT_DEFERRED",
     "QAudioFormat",
     "QAudioSource",
     "QAudioSink",
@@ -157,6 +185,13 @@ QUrl = None
 QWebChannel = None
 QWebEngineView = None
 
+QWebEngineDownloadRequest = None
+QWebEngineHttpRequest = None
+QWebEngineNewWindowRequest = None
+QWebEnginePage = None
+QWebEngineProfile = None
+QWebEngineScript = None
+
 QImage = None
 QPixmap = None
 QColor = None
@@ -244,6 +279,14 @@ if QT_BINDING == QtBindings.PyQt6:
     from PyQt6.QtGui import QImage, QPixmap, QColor, QPainter, QPen, QRegion, QScreen
     from PyQt6.QtWebChannel import QWebChannel
     from PyQt6.QtWebEngineWidgets import QWebEngineView
+    from PyQt6.QtWebEngineCore import (
+        QWebEngineDownloadRequest,
+        QWebEngineHttpRequest,
+        QWebEngineNewWindowRequest,
+        QWebEnginePage,
+        QWebEngineProfile,
+        QWebEngineScript,
+    )
     from PyQt6.QtWidgets import (
         QAbstractSlider,
         QApplication,
@@ -325,6 +368,14 @@ elif QT_BINDING == QtBindings.PySide6:
     from PySide6.QtGui import QImage, QPixmap, QColor, QPainter, QPen, QRegion, QScreen
     from PySide6.QtWebChannel import QWebChannel
     from PySide6.QtWebEngineWidgets import QWebEngineView
+    from PySide6.QtWebEngineCore import (
+        QWebEngineDownloadRequest,
+        QWebEngineHttpRequest,
+        QWebEngineNewWindowRequest,
+        QWebEnginePage,
+        QWebEngineProfile,
+        QWebEngineScript,
+    )
     from PySide6.QtWidgets import (
         QAbstractSlider,
         QApplication,
@@ -404,6 +455,14 @@ elif QT_BINDING == QtBindings.PyQt5:
     from PyQt5.QtGui import QImage, QPixmap, QColor, QPainter, QPen, QRegion, QScreen
     from PyQt5.QtWebChannel import QWebChannel
     from PyQt5.QtWebEngineWidgets import QWebEngineView
+    from PyQt5.QtWebEngineCore import (
+        QWebEngineDownloadRequest,
+        QWebEngineHttpRequest,
+        QWebEngineNewWindowRequest,
+        QWebEnginePage,
+        QWebEngineProfile,
+        QWebEngineScript,
+    )
     from PyQt5.QtWidgets import (
         QAbstractSlider,
         QApplication,
@@ -484,6 +543,14 @@ elif QT_BINDING == QtBindings.PySide2:
     from PySide2.QtGui import QImage, QPixmap, QColor, QPainter, QPen, QRegion, QScreen
     from PySide2.QtWebChannel import QWebChannel
     from PySide2.QtWebEngineWidgets import QWebEngineView
+    from PySide2.QtWebEngineCore import (
+        QWebEngineDownloadRequest,
+        QWebEngineHttpRequest,
+        QWebEngineNewWindowRequest,
+        QWebEnginePage,
+        QWebEngineProfile,
+        QWebEngineScript,
+    )
     from PySide2.QtWidgets import (
         QAbstractSlider,
         QApplication,
@@ -554,8 +621,9 @@ elif QT_BINDING == QtBindings.PySide2:
     QT_READ_ONLY = QtCore.QIODevice.ReadOnly
     QT_WRITE_ONLY = QtCore.QIODevice.WriteOnly
 elif QT_BINDING == QtBindings.PyQt4:
-    # Qt WebChannel and Qt WebEngine do not exist on Qt 4, so QWebChannel
-    # and QWebEngineView remain None for this binding.
+    # Qt WebChannel and Qt WebEngine do not exist on Qt 4, so QWebChannel,
+    # QWebEngineView, and the QtWebEngineCore classes remain None for this
+    # binding.
     import PyQt4.QtCore as QtCore
     import PyQt4.QtGui as QtGui
     import PyQt4.QtMultimedia as QtMultimedia
@@ -641,8 +709,9 @@ elif QT_BINDING == QtBindings.PyQt4:
     QT_READ_ONLY = QtCore.QIODevice.ReadOnly
     QT_WRITE_ONLY = QtCore.QIODevice.WriteOnly
 elif QT_BINDING == QtBindings.PySide:
-    # Qt WebChannel and Qt WebEngine do not exist on Qt 4, so QWebChannel
-    # and QWebEngineView remain None for this binding.
+    # Qt WebChannel and Qt WebEngine do not exist on Qt 4, so QWebChannel,
+    # QWebEngineView, and the QtWebEngineCore classes remain None for this
+    # binding.
     import PySide.QtCore as QtCore
     import PySide.QtGui as QtGui
     import PySide.QtMultimedia as QtMultimedia
@@ -729,12 +798,65 @@ else:
     raise ImportError(SUPPORTED_QT_BINDINGS_MESSAGE)
 
 
+def _resolve_qt_enum(container, enum_name, value_name):
+    # type: (object, str, str) -> object
+    """Return a Qt enum value via its Qt 6 scoped name or Qt 5 flat name."""
+    if container is None:
+        return None
+    enum_type = getattr(container, enum_name, None)
+    if enum_type is not None:
+        value = getattr(enum_type, value_name, None)
+        if value is not None:
+            return value
+    return getattr(container, value_name, None)
+
+
+# Qt WebEngine enum values normalized across the Qt 6 scoped and Qt 5 flat
+# layouts (None where Qt WebEngine does not exist, i.e. Qt 4).
+WEB_ACTION_BACK = _resolve_qt_enum(QWebEnginePage, "WebAction", "Back")
+WEB_ACTION_FORWARD = _resolve_qt_enum(QWebEnginePage, "WebAction", "Forward")
+WEB_ACTION_RELOAD = _resolve_qt_enum(QWebEnginePage, "WebAction", "Reload")
+WEB_ACTION_RELOAD_AND_BYPASS_CACHE = _resolve_qt_enum(
+    QWebEnginePage, "WebAction", "ReloadAndBypassCache"
+)
+WEB_ACTION_STOP = _resolve_qt_enum(QWebEnginePage, "WebAction", "Stop")
+WEB_ACTION_CUT = _resolve_qt_enum(QWebEnginePage, "WebAction", "Cut")
+WEB_ACTION_COPY = _resolve_qt_enum(QWebEnginePage, "WebAction", "Copy")
+WEB_ACTION_PASTE = _resolve_qt_enum(QWebEnginePage, "WebAction", "Paste")
+WEB_ACTION_PASTE_AND_MATCH_STYLE = _resolve_qt_enum(
+    QWebEnginePage, "WebAction", "PasteAndMatchStyle"
+)
+WEB_ACTION_UNDO = _resolve_qt_enum(QWebEnginePage, "WebAction", "Undo")
+WEB_ACTION_REDO = _resolve_qt_enum(QWebEnginePage, "WebAction", "Redo")
+WEB_ACTION_SELECT_ALL = _resolve_qt_enum(QWebEnginePage, "WebAction", "SelectAll")
+WEB_ACTION_UNSELECT = _resolve_qt_enum(QWebEnginePage, "WebAction", "Unselect")
+WEB_ACTION_VIEW_SOURCE = _resolve_qt_enum(QWebEnginePage, "WebAction", "ViewSource")
+SAVE_PAGE_FORMAT_SINGLE_HTML = _resolve_qt_enum(
+    QWebEngineDownloadRequest, "SavePageFormat", "SingleHtmlSaveFormat"
+)
+SAVE_PAGE_FORMAT_MIME_HTML = _resolve_qt_enum(
+    QWebEngineDownloadRequest, "SavePageFormat", "MimeHtmlSaveFormat"
+)
+SAVE_PAGE_FORMAT_COMPLETE_HTML = _resolve_qt_enum(
+    QWebEngineDownloadRequest, "SavePageFormat", "CompleteHtmlSaveFormat"
+)
+INJECTION_POINT_DOCUMENT_CREATION = _resolve_qt_enum(
+    QWebEngineScript, "InjectionPoint", "DocumentCreation"
+)
+INJECTION_POINT_DOCUMENT_READY = _resolve_qt_enum(
+    QWebEngineScript, "InjectionPoint", "DocumentReady"
+)
+INJECTION_POINT_DEFERRED = _resolve_qt_enum(
+    QWebEngineScript, "InjectionPoint", "Deferred"
+)
+
+del _resolve_qt_enum
+
+
 del detect_qt_binding
 del SUPPORTED_QT_BINDINGS_MESSAGE
 del qt_binding
 del detected_qt_binding
-del QtCore
-del QtGui
 del QtMultimedia
 del QtWidgets
 del Qt
